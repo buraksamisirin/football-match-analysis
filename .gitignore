@@ -1,0 +1,26 @@
+# Only source code is tracked. Match videos, player photos, pairing keys,
+# model weights and third-party code stay on the local machine.
+*
+!.gitignore
+!README.md
+!requirements.txt
+!*.command
+
+!analiz/
+!analiz/*.py
+!analiz/*.swift
+!analiz/kalibrasyon*.json
+
+!arayuz/
+!arayuz/*.py
+!arayuz/*.js
+!arayuz/*.css
+!arayuz/*.html
+!arayuz/*.swift
+
+!telefon/
+!telefon/project.yml
+!telefon/Kaynak/
+!telefon/Kaynak/**
+.DS_Store
+__pycache__/

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maç analizi</title>
+<link rel="stylesheet" href="/stil.css">
+<link rel="stylesheet" href="/telefon.css" media="(max-width:680px),(max-height:500px) and (pointer:coarse)">
+</head>
+<body>
+<header class="ust">
+  <div class="macAd"><h1 id="baslik">Maç yükleniyor</h1><p id="altbaslik"></p></div>
+  <nav class="bolumler" aria-label="Bölümler"><a href="#mac" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Maç</a><a href="#oyuncular"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.5-6 6-6s6 2 6 6M16 4.5a3.3 3.3 0 0 1 0 6.200M17.500 14.300c2.300.600 3.500 2.600 3.500 5.700"/></svg>Oyuncular</a><a href="#analiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Analiz</a><a href="#duzeltme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg>Düzeltme<span id="bekleyen" hidden></span></a></nav>
+  <div class="ustSag"><span id="kayit" role="status"></span><button class="dugme" id="videoAc" hidden>Videoyu göster</button><a class="dugme" id="maclarAc" href="#maclar">Maçlarım</a><button class="dugme" id="yeniAc" hidden>Yeni maç ekle</button><button class="dugme" id="telefonAc" hidden>Başka cihazda aç</button></div>
+</header>
+<p id="macUyari" role="note" hidden></p>
+<main data-bolum="mac" data-mini="1" data-yan="goller">
+  <section class="maclar" data-icin="maclar" aria-label="Maçlarım"><div id="macIs"></div><ol id="macListe"></ol></section>
+  <section class="izle" id="izle" aria-label="Maç videosu">
+    <div class="miniUst"><a class="dugme" href="#mac">Büyüt</a><button class="dugme" id="miniKapat">Gizle</button></div>
+    <div class="videolar" id="videolar">
+      <figure data-n="2"><video id="v2" muted playsinline preload="auto"></video><canvas id="c2"></canvas><figcaption>Sol kale kamerası</figcaption></figure>
+      <figure data-n="1"><video id="v1" muted playsinline preload="auto"></video><canvas id="c1"></canvas><figcaption>Sağ kale kamerası</figcaption></figure>
+    </div>
+    <div class="oynatici">
+      <button id="oynat" class="oynat" aria-label="Oynat" title="Boşluk tuşu. Sağ ve sol ok 5 saniye atlar."><svg viewBox="0 0 24 24" aria-hidden="true"><path id="oynatYol" d="M7 4l13 8-13 8z"/></svg></button>
+      <output id="sure">0:00</output>
+      <div class="serit"><canvas id="serit"></canvas><input id="zaman" type="range" min="0" value="0" step="1" aria-label="Maç zamanı"><span id="golIpucu" hidden></span></div>
+      <select id="hiz" aria-label="Oynatma hızı"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <button id="tamEkran" aria-label="Tam ekran" title="Tam ekran, F tuşu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+    <div class="araclar">
+      <div class="sekme koyu" role="group" aria-label="Kamera"><button data-kam="yakin">Yakın çekim</button><button data-kam="oto">Topu izle</button><button data-kam="2">Sol kale</button><button data-kam="1">Sağ kale</button><button data-kam="ikisi">Yan yana</button></div>
+      <button class="dugme" id="isaret">İşaretleri gizle</button>
+      <button class="dugme" id="ucMac" hidden title="Maçı bu andan başlayarak 3 boyutlu izle">3 boyutlu</button>
+      <button class="dugme" id="kesitAc" aria-expanded="false" aria-controls="kesit">Kesit al</button>
+    </div>
+    <form class="kesit" id="kesit" hidden novalidate>
+      <div class="alan"><label for="kBas">Başlangıç</label><div><input id="kBas" inputmode="decimal" autocomplete="off" placeholder="27:42"><button type="button" class="dugme" id="kBasAn">Şu an</button></div></div>
+      <div class="alan"><label for="kSon">Bitiş</label><div><input id="kSon" inputmode="decimal" autocomplete="off" placeholder="27:57"><button type="button" class="dugme" id="kSonAn">Şu an</button></div></div>
+      <div class="alan"><label for="kKam">Kamera</label><div><select id="kKam" class="dugme"><option value="2">Sol kale</option><option value="1">Sağ kale</option><option value="ikisi">İkisi yan yana</option><option value="yakin">Topu takip eden</option></select></div></div>
+      <div class="kesitSon"><button type="button" class="dugme" id="kIzle">Kesiti izle</button><button class="dugme ana" id="kIndir">Kesiti indir</button></div>
+      <p id="kDurum" role="status"></p>
+    </form>
+  </section>
+
+  <div class="macYan" data-icin="mac">
+    <p id="skor" aria-label="Skor"></p>
+    <div class="sekme" id="yanSekme" role="group" aria-label="Videonun yanında ne görünsün"><button data-yan="goller" aria-pressed="true">Goller</button><button data-yan="saha" aria-pressed="false">Saha</button></div>
+    <div id="yerMac"><div id="sahaBlok"><div class="sekme" role="group" aria-label="Sahada ne görünsün" id="takSecim" hidden></div><p class="ipucu" id="golDurum" role="status" hidden></p><canvas id="saha"></canvas><p id="sahaNot" class="ipucu"></p></div></div>
+    <section class="macGoller"><div class="golBas"><h2>Goller</h2><button class="dugme" id="ucAc" hidden>Goller 3 boyutlu</button><button class="dugme" id="ozetIndir" hidden>Gol özetini indir</button></div><label class="cizSec"><input type="checkbox" id="cizSec" checked>Videoya çizim ekle</label><p class="ipucu" id="ozetDurum" role="status" hidden></p><ol id="macGol"></ol><p class="ipucu" id="macGolNot"></p></section>
+  </div>
+  <section class="macKadro" id="macKadro" data-icin="mac" aria-label="Oyuncu seç"></section>
+
+  <section class="kadro" data-icin="oyuncular" aria-label="Oyuncu listesi"><div id="takimlar"></div></section>
+  <section class="secili" id="secili" data-icin="oyuncular" aria-label="Seçili oyuncu"></section>
+
+  <section class="analiz" data-icin="analiz">
+    <div class="sekme buyuk" role="group" aria-label="Analiz bölümü"><button data-gor="takim" aria-pressed="true">Takımlar</button><button data-gor="taktik" aria-pressed="false">Taktik</button><button data-gor="secme" aria-pressed="false">Kadro</button></div>
+    <div class="altMenu" id="taktikSekme" role="group" aria-label="Taktik bölümü" hidden><button data-tak="gol">Goller</button><button data-tak="kacan">Kaçan goller</button><button data-tak="sekil">Diziliş</button><button data-tak="alan">Boş alanlar</button><button data-tak="tut">Kim kimi tuttu</button><button data-tak="pas">Paslar</button><button data-tak="yorgun">Yorgunluk</button></div>
+    <div class="altSekme" id="secmeSekme" hidden><div class="sekme" role="group" aria-label="Kadro bölümü"><button data-sec="yedi">Maçın 7’si</button><button data-sec="kur">Takım kur</button></div></div>
+    <p class="soz" id="analizSoz" hidden></p>
+    <div id="yerAnaliz"></div>
+    <div id="takimIst" hidden></div>
+    <div id="taktik" class="kagit" hidden></div>
+    <div id="secme" class="kagit" hidden></div>
+  </section>
+
+  <section class="kontrol gol" data-icin="duzeltme">
+    <div class="golBas"><h2>Goller</h2><p id="skorKucuk"></p></div>
+    <p class="ipucu" id="golNot"></p>
+    <button class="dugme ana" id="onayAc" hidden>Golleri onayla</button>
+    <div class="karar ekle"><span>Videonun durduğu ana gol ekle:</span><button class="dugme" id="golBeyaz">Beyaz</button><button class="dugme" id="golKoyu">Koyu</button></div>
+    <ol id="golListe"></ol>
+  </section>
+  <section class="kontrol" data-icin="duzeltme">
+    <h2>Karışmış olabilecek numaralar</h2>
+    <p class="ipucu" id="kontrolNot"></p>
+    <div class="kimTus"><button class="dugme ana" id="kimToplu" hidden></button><button class="dugme ana" id="kimAc" hidden></button></div>
+    <ol id="kontrolListe"></ol>
+    <div id="duzeltmeler"></div>
+  </section>
+
+  <aside class="sag" data-icin="oyuncular analiz duzeltme">
+    <div class="sekme" role="group" aria-label="Saha görünümü" id="oySaha"><button data-gor="isi" aria-pressed="true">Isı haritası</button><button data-gor="konum" aria-pressed="false">Şu anki yerler</button></div>
+    <div id="yerSag"></div>
+  </aside>
+</main>
+<dialog id="yeniMac" aria-labelledby="yeniBas">
+  <h2 id="yeniBas">Yeni maç ekle</h2>
+  <form id="yeniForm">
+    <!--ekle-->
+    <div id="kDosya"><label for="dosya1">1. kameranın videosu</label><input id="dosya1" type="file" accept="video/*"><label for="dosya2">2. kameranın videosu</label><input id="dosya2" type="file" accept="video/*"><p class="ipucu">Sırası önemli değil. Videoların tamamını ver, maçın başını ve sonunu birazdan sen seçeceksin.</p><label for="yeniTarih">Maçın günü ve saati</label><input id="yeniTarih" type="datetime-local"></div>
+    <label for="yeniKisi">Bir takımda kaç kişi var, kaleci dahil</label><select id="yeniKisi"><option>5</option><option>6</option><option selected>7</option><option>8</option></select>
+    <p class="ipucu">Şimdilik yalnızca Cennet Barbaros’ta, aynı iki köşe kamerasıyla çekilen maçlar. İki takımın formaları belirgin farklı renkte olmalı.</p>
+    <p id="yeniHata" class="hata" role="alert" hidden></p>
+    <div class="alt"><span id="yeniDurum" role="status"></span><button type="button" class="dugme" onclick="this.closest('dialog').close()">Kapat</button><button class="dugme ana" id="yeniBasla">Maçı işle</button></div>
+  </form>
+  <div id="yeniKirp" hidden><h3></h3><p class="ipucu">Maçın başladığı ve bittiği anı bulup işaretle. Yalnızca o aralık işlenir.</p>
+    <div class="kirpVideo"><video id="kirpVideo" playsinline muted preload="metadata"></video><div class="sekme" role="group" aria-label="Hangi kamera"><button type="button" data-kirpkam="1" aria-pressed="false">1. kamera</button><button type="button" data-kirpkam="2" aria-pressed="true">2. kamera</button></div></div>
+    <div class="kirpYer"><i id="kirpAralik"></i><input type="range" id="kirpYer" min="0" max="1" step="1" value="0" aria-label="Videodaki yer"></div>
+    <div class="kirpKumanda"><button type="button" class="dugme" data-kirpgit="-60">−1 dk</button><button type="button" class="dugme" data-kirpgit="-5">−5 sn</button><button type="button" class="dugme" id="kirpOynat">Oynat</button><button type="button" class="dugme" data-kirpgit="5">+5 sn</button><button type="button" class="dugme" data-kirpgit="60">+1 dk</button><output id="kirpZaman">0:00</output></div>
+    <div class="kirpUc"><div><button type="button" class="dugme" id="kirpBas">Maç burada başladı</button><button type="button" class="kirpGit" id="kirpBasGit"></button></div><div><button type="button" class="dugme" id="kirpSon">Maç burada bitti</button><button type="button" class="kirpGit" id="kirpSonGit"></button></div></div>
+    <p id="kirpOzet" role="status"></p>
+    <div class="alt"><button type="button" class="dugme" id="kirpSil">Sil</button><button type="button" class="dugme" onclick="this.closest('dialog').close()">Kapat</button><button type="button" class="dugme ana" id="kirpTamam"></button></div></div>
+  <div id="yeniIs" hidden><h3></h3><progress max="100" value="0" aria-label="Maçın hazırlanması"></progress><p id="isAdim" role="status"></p><p class="ipucu" id="isNot"></p>
+    <div class="alt"><button class="dugme" id="isSil">Sil</button><button class="dugme" id="isDur">Durdur</button><button type="button" class="dugme" onclick="this.closest('dialog').close()">Kapat</button><button class="dugme" id="isKirp">Aralığı değiştir</button><button class="dugme ana" id="isDevam">Devam et</button><button class="dugme ana" id="isAc">Maçı aç</button></div></div>
+</dialog>
+<dialog id="kart" aria-label="Oyuncu kartı">
+  <canvas id="kartC" width="1080" height="1350"></canvas>
+  <p class="ipucu" id="kartSoz">Kartta görünecek fotoğrafı seç.</p>
+  <div id="kartFoto" role="group" aria-label="Kart fotoğrafı"></div>
+  <form method="dialog"><button class="dugme">Kapat</button><button type="button" class="dugme ana" id="kartIndir">Kartı indir</button></form>
+</dialog>
+<dialog id="onay" aria-labelledby="onayBas">
+  <div class="onayUst"><h2 id="onayBas"></h2><p id="onaySayi"></p><form method="dialog"><button class="dugme">Kapat</button></form></div>
+  <div class="onayGor"><canvas id="onayC" width="1280" height="720" role="img" aria-label="Kale kamerasından pozisyon"></canvas><figure id="onayYakin"><canvas id="onayF" width="600" height="620" role="img" aria-label="Filenin yakın görüntüsü"></canvas><figcaption>Filenin yakını</figcaption></figure></div>
+  <video id="onayV" muted playsinline preload="auto" hidden></video>
+  <div id="onayAlt"></div>
+</dialog>
+<dialog id="kim" aria-labelledby="kimBas">
+  <div class="onayUst"><h2 id="kimBas"></h2><p id="kimSayi"></p><form method="dialog"><button class="dugme">Kapat</button></form></div>
+  <div class="kimGor"><div><figure><canvas id="kimC" width="880" height="660" role="img" aria-label="İşaretlenen oyuncunun yakın çekimi"></canvas></figure><div id="kimAlt"></div></div><div id="kimKim"></div></div>
+  <video id="kimV" muted playsinline preload="auto" hidden></video>
+</dialog>
+<dialog id="uc" aria-labelledby="ucBas">
+  <div class="ucUst"><div><h2 id="ucBas"></h2><p id="ucSkor"></p></div><div class="sira"><div class="sekme" role="group" aria-label="Ne izlensin"><button type="button" data-kip="gol">Goller</button><button type="button" data-kip="mac">Tüm maç</button></div><button type="button" class="dugme" id="ucOnce">Önceki gol</button><button type="button" class="dugme" id="ucSonra">Sonraki gol</button><form method="dialog"><button class="dugme">Kapat</button></form></div></div>
+  <div class="ucGor"><canvas id="ucC" role="img" aria-label="Golün 3 boyutlu canlandırması"></canvas><canvas id="ucE" aria-hidden="true"></canvas></div>
+  <div class="ucOyna"><button type="button" id="ucOynat" class="oynat" aria-label="Oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ucYol" d="M7 4l13 8-13 8z"/></svg></button><output id="ucSure">0:00</output><div class="ucSerit"><div id="ucIz" aria-hidden="true" hidden></div><input id="ucZ" type="range" min="0" value="0" aria-label="Golün zamanı"></div><select id="ucHiz" class="dugme" aria-label="Oynatma hızı"><option value="0.25">0,25×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
+  <div class="ucAlt"><div class="sekme" role="group" aria-label="Nereden bakılsın"><button type="button" data-uk="yan">Yandan</button><button type="button" data-uk="kale">Kale arkasından</button><button type="button" data-uk="tepe">Tepeden</button><button type="button" data-uk="arka">Oyuncunun arkasından</button><button type="button" data-uk="goz">Oyuncunun gözünden</button></div><select id="ucKim" class="dugme" aria-label="Hangi oyuncu"></select><label class="cizSec"><input type="checkbox" id="ucIsim" checked>İsimler</label></div>
+  <div class="ucSon"><p class="ipucu"><span class="fare">Sahayı fareyle sürükleyince istediğin açıya dönersin, tekerlekle yaklaşırsın.</span><span class="parmak">Sahayı parmağınla sürükleyince istediğin açıya dönersin, iki parmakla yaklaşırsın.</span> <span id="ucNot"></span></p><button type="button" class="dugme" id="ucVideo">Bu anı videoda göster</button></div>
+</dialog>
+<dialog id="yedi" aria-label="Maçın 7’si">
+  <canvas id="yediC" width="1080" height="1350" role="img"></canvas>
+  <form method="dialog"><button class="dugme">Kapat</button><button type="button" class="dugme ana" id="yediIndir">Resmi indir</button></form>
+</dialog>
+<dialog id="karne" aria-label="Oyuncu karnesi">
+  <canvas id="karneC" width="1080" height="1600" role="img"></canvas>
+  <div class="karneAlt"><div id="karneAn"></div>
+  <form method="dialog"><button class="dugme">Kapat</button><button type="button" class="dugme ana" id="karneIndir">Karneyi indir</button></form></div>
+</dialog>
+<dialog id="telefon" aria-labelledby="telBas">
+  <h2 id="telBas">Başka cihazda aç</h2>
+  <p>Telefonda kamerayla kodu okut. Bilgisayarda alttaki linki tarayıcıya yapıştır.</p>
+  <img id="telKod" alt="Siteyi telefonda açan QR kod" width="260" height="260">
+  <p class="telLink"><input id="telLink" readonly aria-label="Link"><button type="button" class="dugme" id="telKopya">Kopyala</button></p>
+  <p class="ipucu">Cihaz bu Mac ile aynı Wi-Fi ağında olmalı. Mac açık ve uyanık kalmalı. Linki bilen biri aynı ağdaysa siteyi açabilir.</p>
+  <form method="dialog"><button type="button" class="dugme" id="uygAc" hidden>iPhone uygulamamı eşleştir</button> <button class="dugme ana">Kapat</button></form>
+</dialog>
+<dialog id="uygEsle" aria-labelledby="uygBas">
+  <h2 id="uygBas">iPhone uygulamasını eşleştir</h2>
+  <p>iPhone’un Kamera uygulamasıyla kodu okut, çıkan bağlantıya dokun. Bir kez yapman yeterli.</p>
+  <img id="uygKod" alt="iPhone uygulamasını bu Mac ile eşleştiren kod" width="260" height="260">
+  <p class="telLink"><input id="uygLink" readonly aria-label="Eşleşme linki"><button type="button" class="dugme" id="uygKopya">Kopyala</button></p>
+  <p class="ipucu">Bu kod yalnızca senin için. Okutan kişi maç ekleyip düzeltme yapabilir, o yüzden kimseye gönderme. Arkadaşlarına önceki penceredeki kodu göster.</p>
+  <form method="dialog"><button class="dugme ana">Kapat</button></form>
+</dialog>
+<div id="bildirim" role="status" hidden></div>
+<script src="/uygulama.js"></script>
+<script src="/uc.js"></script>
+<script src="/telefon.js"></script>
+</body>
+</html>
