@@ -6,6 +6,10 @@
 !requirements.txt
 !*.command
 
+!docs/
+!docs/*.png
+!docs/*.webp
+
 !analiz/
 !analiz/*.py
 !analiz/*.swift
